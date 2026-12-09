@@ -103,7 +103,10 @@ input, textarea, select { font-family: inherit; }
   padding: 18px 16px 8px;
   max-width: 620px;
   margin: 0 auto;
-  animation: screen-in 220ms ease-out both;
+  /* backwards, not both: a forwards-filling transform animation leaves a matrix
+     on .screen and turns it into the containing block for fixed children
+     (.rest-bar, .sheet-wrap), pushing them off the viewport. */
+  animation: screen-in 220ms ease-out backwards;
 }
 
 @keyframes screen-in {
@@ -254,7 +257,7 @@ input, textarea, select { font-family: inherit; }
 .ob-progress { display: flex; gap: 8px; justify-content: center; }
 .dot { width: 26px; height: 4px; border-radius: 999px; background: var(--line); }
 .dot-on { background: var(--accent); box-shadow: 0 0 12px var(--accent-soft); }
-.ob-step { display: flex; flex-direction: column; gap: 12px; animation: screen-in 200ms ease-out both; }
+.ob-step { display: flex; flex-direction: column; gap: 12px; animation: screen-in 200ms ease-out backwards; }
 .ob-actions {
   position: fixed; inset-inline: 0; bottom: 0; display: flex; gap: 10px;
   padding: 14px 18px calc(14px + env(safe-area-inset-bottom, 0px));
