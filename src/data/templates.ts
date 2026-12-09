@@ -27,7 +27,7 @@ const ex = (exerciseId: string, sets: number, repMin: number, repMax: number): T
 export const TEMPLATES: PlanTemplate[] = [
   {
     id: 'full-body',
-    name: 'فُل بودي (كل الجسم)',
+    name: 'فل بودي (كل الجسم)',
     blurb: 'تمرين كامل للجسم في كل يوم، مناسب لو بتتمرن يومين أو تلاتة في الأسبوع.',
     minDays: 1,
     maxDays: 3,

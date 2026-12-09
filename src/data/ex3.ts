@@ -479,7 +479,7 @@ export const EX3: Exercise[] = [
   },
   {
     id: 'Dead_Bug',
-    en: 'Dead Bug', ar: 'ديد باج', primary: 'abs',
+    en: 'Dead Bug', ar: 'ديد بج', primary: 'abs',
     secondary: ['lowerBack'], equipment: 'bodyweight', level: 'beginner', compound: false,
     steps: [
       'نام على ظهرك وإيدك لفوق ورجلك مرفوعة ٩٠ درجة.',
