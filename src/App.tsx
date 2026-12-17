@@ -12,17 +12,14 @@ import { Settings as SettingsScreen } from './screens/Settings'
 import { ActiveWorkout } from './screens/ActiveWorkout'
 import { TabBar, type TabKey } from './components/TabBar'
 import { createSessionLogs, lastPerformance, planForDate, startSession, type LastPerformance } from './lib/plan'
+import { readRoute, sameOverlay, subscribeRoute, writeRoute, type Overlay, type Route } from './lib/router'
 import './lib/install'
 
-type Overlay =
-  | { kind: 'exercise'; id: string }
-  | { kind: 'workout'; sessionId: number }
-  | null
-
 export function App() {
+  const [initialRoute] = useState<Route>(() => readRoute())
   const [ready, setReady] = useState(false)
-  const [tab, setTab] = useState<TabKey>('home')
-  const [overlay, setOverlay] = useState<Overlay>(null)
+  const [tab, setTab] = useState<TabKey>(initialRoute.tab)
+  const [overlay, setOverlay] = useState<Overlay>(initialRoute.overlay)
 
   const profile = useLive<Profile | null>(() => db.profile.get('me').then((v) => v ?? null), [], null)
   const settings = useLive<Settings>(() => db.settings.get('app').then((v) => v ?? DEFAULT_SETTINGS), [], DEFAULT_SETTINGS)
@@ -46,6 +43,21 @@ export function App() {
     const meta = document.querySelector('meta[name="theme-color"]')
     if (meta) meta.setAttribute('content', settings.theme === 'light' ? '#f4f6fb' : '#07070d')
   }, [settings.theme])
+
+  // Keep the address bar in step with the screen that is showing, so a reload or a relaunch lands back here.
+  useEffect(() => {
+    writeRoute({ tab, overlay })
+  }, [tab, overlay])
+
+  // Back and forward move between the screens the user has visited.
+  useEffect(
+    () =>
+      subscribeRoute((route) => {
+        setTab(route.tab)
+        setOverlay((current) => (sameOverlay(current, route.overlay) ? current : route.overlay))
+      }),
+    []
+  )
 
   const active = sessions.filter((s) => s.status === 'active').sort((a, b) => b.startedAt - a.startedAt)[0] ?? null
   const today = planForDate(plan, new Date())
