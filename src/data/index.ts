@@ -3,8 +3,16 @@ import { EX1 } from './ex1'
 import { EX2 } from './ex2'
 import { EX3 } from './ex3'
 import { EX4 } from './ex4'
+import { EX5 } from './ex5'
 
-export const EXERCISES: Exercise[] = [...EX1, ...EX2, ...EX3, ...EX4]
+export const EXERCISES: Exercise[] = [...EX1, ...EX2, ...EX3, ...EX4, ...EX5]
+
+// Exercises added without a photo pair in public/ex: the media block shows a placeholder.
+const NO_IMAGE = new Set(['Dead_Hang', 'Dragon_Flag', 'Jumping_Jacks'])
+
+export function hasImage(id: string): boolean {
+  return !NO_IMAGE.has(id)
+}
 
 export const EX_BY_ID: Record<string, Exercise> = Object.fromEntries(
   EXERCISES.map((e) => [e.id, e])
@@ -31,3 +39,5 @@ export function sameMuscle(exerciseId: string, muscle: Muscle, exclude?: string)
 export * from './types'
 export { TEMPLATES, getTemplate, recommendTemplate } from './templates'
 export type { PlanTemplate, TemplateDay, TemplateExercise } from './templates'
+export { CHALLENGES, CHALLENGE_SOURCE, CHALLENGE_SOURCE_URL, getChallenge, targetText } from './challenges'
+export type { Challenge, ChallengeMetric } from './challenges'
