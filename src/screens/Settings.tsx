@@ -29,13 +29,15 @@ export function Settings() {
 
   const exportAll = async () => {
     const setLogs = await db.setLogs.toArray()
+    const challengeDays = await db.challengeDays.toArray()
     const payload = makeBackup({
       profile,
       weights,
       settings,
       plan,
       sessions,
-      setLogs
+      setLogs,
+      challengeDays
     })
     downloadJson(payload, `gym-coach-backup-${todayKey()}.json`)
     await db.settings.update('app', { lastBackupAt: Date.now() })
@@ -58,14 +60,15 @@ export function Settings() {
   }
 
   const applyReplace = async (data: BackupPayload) => {
-    await db.transaction('rw', [db.profile, db.weights, db.settings, db.plans, db.sessions, db.setLogs], async () => {
-      await Promise.all([db.weights.clear(), db.sessions.clear(), db.setLogs.clear()])
+    await db.transaction('rw', [db.profile, db.weights, db.settings, db.plans, db.sessions, db.setLogs, db.challengeDays], async () => {
+      await Promise.all([db.weights.clear(), db.sessions.clear(), db.setLogs.clear(), db.challengeDays.clear()])
       if (data.profile) await db.profile.put(data.profile)
       if (data.plan) await db.plans.put(data.plan)
       if (data.settings) await db.settings.put(data.settings)
       if (data.weights.length) await db.weights.bulkPut(data.weights)
       if (data.sessions.length) await db.sessions.bulkPut(data.sessions)
       if (data.setLogs.length) await db.setLogs.bulkPut(data.setLogs)
+      if (data.challengeDays?.length) await db.challengeDays.bulkPut(data.challengeDays)
     })
     setPending(null)
     setMessage('تم استبدال البيانات بالنسخة الاحتياطية.')

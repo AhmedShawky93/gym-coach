@@ -2,13 +2,15 @@ import { useMemo, useState } from 'react'
 import { useApp } from '../state'
 import { db } from '../db/db'
 import { useLive } from '../hooks/useLive'
-import { EX_BY_ID } from '../data'
+import { CHALLENGES, EX_BY_ID } from '../data'
+import { countOn } from '../lib/challenges'
+import type { ChallengeDay } from '../db/db'
 import type { TodayPlan } from '../lib/plan'
 import { bmi, bmiLabel } from '../lib/bmi'
 import { estimate1RM } from '../lib/progression'
 import { Stepper } from '../components/Stepper'
 import { dayName, formatDateKey, shortDateKey, todayKey, daysBetween } from '../lib/format'
-import { IconFlame, IconPlay, IconTimer, IconTrophy, IconWarn, IconDumbbell } from '../components/Icons'
+import { IconFlame, IconPlay, IconTarget, IconTimer, IconTrophy, IconWarn, IconDumbbell } from '../components/Icons'
 import type { TabKey } from '../components/TabBar'
 
 interface Props {
@@ -24,6 +26,7 @@ export function Home({ today, onStart, onResume, onOpenExercise, onGo }: Props) 
   const [newWeight, setNewWeight] = useState(profile?.weightKg ?? 0)
   const [saved, setSaved] = useState(false)
   const setLogs = useLive(() => db.setLogs.filter((l) => l.done).toArray(), [], [])
+  const chRows = useLive<ChallengeDay[]>(() => db.challengeDays.toArray(), [], [])
   const doneSessions = sessions.filter((s) => s.status === 'done')
 
   const latestWeight = weights.length ? weights[weights.length - 1].kg : profile?.weightKg ?? 0
@@ -132,6 +135,35 @@ export function Home({ today, onStart, onResume, onOpenExercise, onGo }: Props) 
           </button>
         </section>
       )}
+
+      <section className="card">
+        <div className="card-head">
+          <h3>تحديات النهاردة</h3>
+          <IconTarget width={18} height={18} />
+        </div>
+        {(() => {
+          const today = todayKey()
+          const rows = CHALLENGES.map((c) => ({ c, count: countOn(chRows, c.id, today) }))
+          const open = rows.filter((r) => r.count < r.c.target).slice(0, 3)
+          const doneCount = rows.length - rows.filter((r) => r.count < r.c.target).length
+          if (doneCount === rows.length) {
+            return <p className="muted">خلصت كل التحديات النهاردة. شد حيلك بكرة.</p>
+          }
+          return (
+            <ul className="ch-mini">
+              {open.map(({ c, count }) => (
+                <li key={c.id}>
+                  <span>{c.ar}</span>
+                  <small className="muted">{count} من {c.target}</small>
+                </li>
+              ))}
+            </ul>
+          )
+        })()}
+        <button type="button" className="btn btn-ghost btn-block" onClick={() => onGo('challenges')}>
+          كل التحديات ({CHALLENGES.length})
+        </button>
+      </section>
 
       {backupDue && (
         <section className="card warn-card">
