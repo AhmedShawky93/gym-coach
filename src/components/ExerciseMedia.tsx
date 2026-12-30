@@ -1,4 +1,5 @@
-import { imageUrl } from '../data'
+import { hasImage, imageUrl } from '../data'
+import { IconDumbbell } from './Icons'
 
 interface Props {
   id: string
@@ -8,6 +9,13 @@ interface Props {
 }
 
 export function ExerciseMedia({ id, alt, className = '', animate = true }: Props) {
+  if (!hasImage(id)) {
+    return (
+      <div className={`media media-empty ${className}`} role="img" aria-label={alt}>
+        <IconDumbbell width={34} height={34} />
+      </div>
+    )
+  }
   return (
     <div className={`media ${animate ? 'media-animate' : ''} ${className}`}>
       <img src={imageUrl(id, 0)} alt={alt} loading="lazy" decoding="async" />

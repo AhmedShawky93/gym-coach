@@ -77,6 +77,9 @@ export const IconTrophy = (p: P) => (
 export const IconYoutube = (p: P) => (
   <svg {...base(p)}><rect x="3" y="6" width="18" height="12" rx="4" /><path d="M11 9.5l4 2.5-4 2.5z" /></svg>
 )
+export const IconTarget = (p: P) => (
+  <svg {...base(p)}><circle cx="12" cy="12" r="8" /><circle cx="12" cy="12" r="3.5" /><path d="M12 2v3M12 19v3M2 12h3M19 12h3" /></svg>
+)
 export const IconShare = (p: P) => (
   <svg {...base(p)}><path d="M12 16V4M8 8l4-4 4 4" /><path d="M5 14v5h14v-5" /></svg>
 )
