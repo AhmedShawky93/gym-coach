@@ -1,7 +1,7 @@
-import type { Profile, Settings, UserPlan, Session, SetLog, WeightEntry } from '../db/db'
+import type { Profile, Settings, UserPlan, Session, SetLog, WeightEntry, ChallengeDay } from '../db/db'
 
 export const BACKUP_APP = 'gym-coach'
-export const BACKUP_VERSION = 1
+export const BACKUP_VERSION = 2
 
 export interface BackupPayload {
   app: typeof BACKUP_APP
@@ -13,6 +13,7 @@ export interface BackupPayload {
   plan: UserPlan | null
   sessions: Session[]
   setLogs: SetLog[]
+  challengeDays?: ChallengeDay[]
 }
 
 export interface ValidationResult {
@@ -41,6 +42,7 @@ export function validateBackup(raw: unknown): ValidationResult {
   const weights = Array.isArray(raw.weights) ? raw.weights : []
   const sessions = Array.isArray(raw.sessions) ? raw.sessions : []
   const setLogs = Array.isArray(raw.setLogs) ? raw.setLogs : []
+  const challengeDays = Array.isArray(raw.challengeDays) ? raw.challengeDays : []
   if (!Array.isArray(raw.weights)) errors.push('قائمة أوزان الجسم ناقصة أو مش صحيحة.')
   if (!Array.isArray(raw.sessions)) errors.push('قائمة التمرينات ناقصة أو مش صحيحة.')
   if (!Array.isArray(raw.setLogs)) errors.push('قائمة المجموعات ناقصة أو مش صحيحة.')
@@ -70,7 +72,8 @@ export function validateBackup(raw: unknown): ValidationResult {
     settings: (raw.settings as Settings | null) ?? null,
     plan: (raw.plan as UserPlan | null) ?? null,
     sessions: sessions as Session[],
-    setLogs: setLogs as SetLog[]
+    setLogs: setLogs as SetLog[],
+    challengeDays: challengeDays as ChallengeDay[]
   }
   const summary = `${data.weights.length} وزن، ${data.sessions.length} تمرين، ${data.setLogs.length} مجموعة`
   return { ok: true, errors: [], data, summary }
@@ -83,6 +86,7 @@ export function makeBackup(input: {
   plan: UserPlan | null
   sessions: Session[]
   setLogs: SetLog[]
+  challengeDays?: ChallengeDay[]
 }): BackupPayload {
   return {
     app: BACKUP_APP,
