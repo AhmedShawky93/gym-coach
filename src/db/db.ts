@@ -67,6 +67,15 @@ export interface SetLog {
   ts: number
 }
 
+export interface ChallengeDay {
+  id: string
+  challengeId: string
+  date: string
+  count: number
+  done: boolean
+  ts: number
+}
+
 export class GymDB extends Dexie {
   profile!: Table<Profile, string>
   weights!: Table<WeightEntry, string>
@@ -74,6 +83,7 @@ export class GymDB extends Dexie {
   plans!: Table<UserPlan, string>
   sessions!: Table<Session, number>
   setLogs!: Table<SetLog, string>
+  challengeDays!: Table<ChallengeDay, string>
 
   constructor() {
     super('gym-coach')
@@ -84,6 +94,9 @@ export class GymDB extends Dexie {
       plans: 'id',
       sessions: '++id, status, date',
       setLogs: 'id, sessionId, exerciseId, [sessionId+exerciseId]'
+    })
+    this.version(2).stores({
+      challengeDays: 'id, challengeId, date, [challengeId+date]'
     })
   }
 }
