@@ -10,6 +10,7 @@ import { Plan } from './screens/Plan'
 import { Progress } from './screens/Progress'
 import { Settings as SettingsScreen } from './screens/Settings'
 import { ActiveWorkout } from './screens/ActiveWorkout'
+import { Challenges, ChallengeDetail } from './screens/Challenges'
 import { TabBar, type TabKey } from './components/TabBar'
 import { createSessionLogs, lastPerformance, planForDate, startSession, type LastPerformance } from './lib/plan'
 import { readRoute, sameOverlay, subscribeRoute, writeRoute, type Overlay, type Route } from './lib/router'
@@ -109,6 +110,12 @@ export function App() {
         <ActiveWorkout sessionId={overlay.sessionId} onExit={() => setOverlay(null)} />
       ) : overlay?.kind === 'exercise' ? (
         <ExerciseDetail id={overlay.id} onBack={() => setOverlay(null)} />
+      ) : overlay?.kind === 'challenge' ? (
+        <ChallengeDetail
+          id={overlay.id}
+          onBack={() => setOverlay(null)}
+          onOpenExercise={(id) => setOverlay({ kind: 'exercise', id })}
+        />
       ) : (
         <>
           <main className="app-main">
@@ -125,6 +132,7 @@ export function App() {
             {tab === 'plan' && (
               <Plan onStartDay={startDay} onOpenExercise={(id) => setOverlay({ kind: 'exercise', id })} />
             )}
+            {tab === 'challenges' && <Challenges onOpen={(id) => setOverlay({ kind: 'challenge', id })} />}
             {tab === 'progress' && <Progress />}
             {tab === 'settings' && <SettingsScreen />}
           </main>
